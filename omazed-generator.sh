@@ -621,7 +621,18 @@ compute_derived_colors() {
     ensured_red_40=$(apply_alpha "$ensured_red" 40)
     ensured_green_40=$(apply_alpha "$ensured_green" 40)
 
-    # Window surfaces: solid by default; translucent when the compositor blurs (alpha follows the palette).
+    # An explicit background opacity is independent of whole-window fading.
+    # Keep the existing Omarchy mode when it is unset or invalid.
+    local opacity="${OMAZED_BACKGROUND_OPACITY:-}" window_alpha=""
+    if [[ "$opacity" =~ ^(0?\.[0-9]+|0|1(\.0+)?)$ ]]; then
+        window_alpha=$(LC_ALL=C gawk -v a="$opacity" 'BEGIN { printf "%02x", int(a * 255 + 0.5) }')
+        if [[ "$window_alpha" == ff ]]; then
+            window_appearance=opaque
+        else
+            window_appearance=blurred
+        fi
+    fi
+
     window_bg="$background"; title_bar_bg="$background_darker"; editor_bg="$background"
     gutter_bg="$background"; panel_bg="$background_darker"; bar_bg="$background_darker"
     status_bar_bg="$background_darker"
@@ -629,7 +640,11 @@ compute_derived_colors() {
         # Zed paints the window background under every surface and repaints the surface on top, so alpha stacks
         # (editor and terminal came out near-opaque). Only the window layer carries alpha; the surfaces are clear,
         # except the title and status bars, which sit outside that layer and carry the same alpha themselves.
-        window_bg=$(apply_alpha "$background" 75)
+        if [[ -n "$window_alpha" ]]; then
+            window_bg="${background}${window_alpha}"
+        else
+            window_bg=$(apply_alpha "$background" 75)
+        fi
         title_bar_bg="$window_bg"; status_bar_bg="$window_bg"; editor_bg="#00000000"; gutter_bg="#00000000"
         panel_bg="#00000000"; bar_bg="#00000000"
     fi

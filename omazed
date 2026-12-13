@@ -297,7 +297,7 @@ generate_zed_theme() {
 
     local window_appearance
     window_appearance=$(detect_window_appearance)
-    info "Window appearance: $window_appearance"
+    info "Omarchy window appearance: $window_appearance"
 
     mkdir -p "$ZED_THEMES_DIR"
 

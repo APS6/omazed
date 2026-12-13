@@ -52,6 +52,16 @@ omazed sync
 omazed set "theme-name"
 ```
 
+### Optional background opacity
+
+Omazed normally uses a blurred 75% background in Omarchy’s glassy mode and an opaque background otherwise. To adjust Zed’s background independently, pass a decimal opacity from 0 to 1 when generating the theme.
+
+```bash
+OMAZED_BACKGROUND_OPACITY=0.85 omazed sync
+```
+
+Values below 1 request blur. A value of 1 makes the background opaque. Missing or invalid values keep the normal behavior. To keep this preference across theme switches, set the variable in the environment that runs the Omarchy hook. Compositor rules that fade the entire window still apply.
+
 ## Theme Generation
 
 Omazed's generator reads:
