@@ -4,6 +4,11 @@
 
 set -euo pipefail
 
+# Bash printf parses decimals per LC_NUMERIC; under locales like it_IT the
+# hue/rgb roundtrips above either error out or silently shift tints.
+# Pin the numeric locale so generated theme colors match the source palette.
+export LC_NUMERIC=C
+
 show_usage() {
     echo "Usage: $0 <colors_toml_or_alacritty_file> [output_directory] [template_file] [appearance] [window_appearance]"
     echo ""
