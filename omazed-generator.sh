@@ -19,7 +19,7 @@ show_usage() {
     echo "  output_directory               Optional output directory (default: same as input file)"
     echo "  template_file                  Optional template path (default: alongside generator)"
     echo "  appearance                     Optional appearance (light or dark, default: dark)"
-    echo "  window_appearance              Optional window appearance (opaque or blurred, default: opaque)"
+    echo "  window_appearance              Optional window appearance (opaque only; glass is gone)"
     exit 1
 }
 
@@ -626,18 +626,11 @@ compute_derived_colors() {
     ensured_red_40=$(apply_alpha "$ensured_red" 40)
     ensured_green_40=$(apply_alpha "$ensured_green" 40)
 
-    # Window surfaces: solid by default; translucent when the compositor blurs (alpha follows the palette).
+    # Window surfaces: solid. Omarchy no longer runs glass anywhere, and a
+    # translucent window layer only stacked alpha under Zed's own surfaces.
     window_bg="$background"; title_bar_bg="$background_darker"; editor_bg="$background"
     gutter_bg="$background"; panel_bg="$background_darker"; bar_bg="$background_darker"
     status_bar_bg="$background_darker"
-    if [[ "$window_appearance" == "blurred" ]]; then
-        # Zed paints the window background under every surface and repaints the surface on top, so alpha stacks
-        # (editor and terminal came out near-opaque). Only the window layer carries alpha; the surfaces are clear,
-        # except the title and status bars, which sit outside that layer and carry the same alpha themselves.
-        window_bg=$(apply_alpha "$background" 75)
-        title_bar_bg="$window_bg"; status_bar_bg="$window_bg"; editor_bg="#00000000"; gutter_bg="#00000000"
-        panel_bg="#00000000"; bar_bg="#00000000"
-    fi
 }
 
 render_template() {
@@ -794,8 +787,8 @@ main() {
         exit 1
     fi
 
-    if [[ "$window_appearance" != "opaque" && "$window_appearance" != "blurred" ]]; then
-        echo "Error: window_appearance must be 'opaque' or 'blurred'" >&2
+    if [[ "$window_appearance" != "opaque" ]]; then
+        echo "Error: window_appearance must be 'opaque'; Omarchy no longer runs glass" >&2
         exit 1
     fi
 
