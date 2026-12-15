@@ -154,6 +154,22 @@ EOF
         chmod +x "$v4_font_hook_file"
         info "Created v4 omarchy font hook: $v4_font_hook_file"
 
+        # Omarchy runs transparency-set hooks after the window transparency
+        # changes (omarchy hyprland window transparency). The generated theme
+        # carries the glass: its window background goes translucent only when
+        # Omarchy blurs, so a toggle without a re-sync leaves Zed stale until
+        # the next theme change.
+        local transparency_hook_dir="$OMARCHY_HOOKS_DIR/transparency-set.d"
+        mkdir -p "$transparency_hook_dir"
+        local v4_transparency_hook_file="$transparency_hook_dir/omazed"
+
+        cat > "$v4_transparency_hook_file" << 'EOF'
+#!/bin/bash
+omazed sync
+EOF
+        chmod +x "$v4_transparency_hook_file"
+        info "Created v4 omarchy transparency hook: $v4_transparency_hook_file"
+
         info "Created v4 omarchy hook: $v4_hook_file"
 
         # Cleanup old v3 hook if it exists
