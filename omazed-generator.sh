@@ -4,12 +4,6 @@
 
 set -euo pipefail
 
-# Floats move between awk, which always emits a dot, and bash printf, which
-# formats and parses in the user's LC_NUMERIC — an Italian locale reads
-# "358.846" as invalid and truncates hues. The generator's numbers are
-# locale-independent data, so they are pinned to the C locale.
-export LC_NUMERIC=C
-
 show_usage() {
     echo "Usage: $0 <colors_toml_or_alacritty_file> [output_directory] [template_file] [appearance] [window_appearance]"
     echo ""
