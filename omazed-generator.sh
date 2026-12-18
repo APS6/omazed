@@ -4,6 +4,9 @@
 
 set -euo pipefail
 
+# Pin locale so bash printf and awk always use '.' regardless of LANG/LC_ALL.
+export LC_ALL=C
+
 show_usage() {
     echo "Usage: $0 <colors_toml_or_alacritty_file> [output_directory] [template_file] [appearance] [window_appearance]"
     echo ""
